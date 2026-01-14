@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>አሰፋ ቢንጎ - አስተዳደር</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1 class="amharic-text">አሰፋ ቢንጎ - የአስተዳደር ፓነል</h1>
+        </div>
+        
+        <div class="admin-controls">
+            <div class="control-section">
+                <h3 class="amharic-text">የጨዋታ መቆጣጠሪያዎች</h3>
+                
+                <div class="control-group">
+                    <button id="startGameBtn" class="btn btn-success amharic-text">
+                        ጨዋታ ጀምር
+                    </button>
+                    <button id="pauseGameBtn" class="btn btn-warning amharic-text">
+                        ጨዋታ አቁም
+                    </button>
+                    <button id="endGameBtn" class="btn btn-danger amharic-text">
+                        ጨዋታ አብቅ
+                    </button>
+                </div>
+                
+                <div class="control-group">
+                    <button id="callNumberBtn" class="btn btn-primary amharic-text">
+                        ቁጥር ጥራ
+                    </button>
+                    <button id="autoCallBtn" class="btn btn-info amharic-text">
+                        ራስ-ሰር ጥሪ
+                    </button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3 class="amharic-text">ተጫዋቾች</h3>
+                <div id="playersList" class="players-list"></div>
+            </div>
+            
+            <div class="control-section">
+                <h3 class="amharic-text">የተጠራ ቁጥሮች</h3>
+                <div id="calledNumbers" class="called-numbers-display"></div>
+                <button id="clearNumbersBtn" class="btn btn-secondary amharic-text">
+                    ቁጥሮች አጽዳ
+                </button>
+            </div>
+            
+            <div class="control-section">
+                <h3 class="amharic-text">የአሸናፊዎች ዝርዝር</h3>
+                <div id="winnersList" class="winners-list"></div>
+            </div>
+            
+            <div class="control-section">
+                <h3 class="amharic-text">የፋይናንስ ሪፖርት</h3>
+                <div class="finance-report">
+                    <div class="finance-item">
+                        <span class="amharic-text">ጠቅላላ ገቢ:</span>
+                        <span id="totalIncome">0 ብር</span>
+                    </div>
+                    <div class="finance-item">
+                        <span class="amharic-text">ጠቅላላ ሽልማት:</span>
+                        <span id="totalPayout">0 ብር</span>
+                    </div>
+                    <div class="finance-item">
+                        <span class="amharic-text">አሁን ያለው:</span>
+                        <span id="currentBalance">0 ብር</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="connection-status">
+            <span class="status-dot"></span>
+            <span id="adminStatus" class="status-text">Connecting...</span>
+        </div>
+    </div>
+    
+    <script src="client.js"></script>
+    <script>
+        // Admin-specific JavaScript
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if admin access is granted
+            const urlParams = new URLSearchParams(window.location.search);
+            const isAdmin = urlParams.get('admin') === 'true';
+            
+            if (!isAdmin) {
+                const password = prompt('የአስተዳደር ፓስዎርድ ያስገቡ:');
+                if (password !== 'asse2123') {
+                    alert('ትክክለኛ ያልሆነ ፓስዎርድ!');
+                    window.location.href = 'index.html';
+                    return;
+                }
+            }
+            
+            initializeAdminPanel();
+        });
+        
+        function initializeAdminPanel() {
+            // Initialize WebSocket connection
+            const ws = new WebSocket(`wss://${window.location.hostname}:8080/ws`);
+            
+            ws.onopen = () => {
+                document.getElementById('adminStatus').textContent = 'Connected';
+                document.getElementById('adminStatus').style.color = '#28a745';
+                
+                // Send admin authentication
+                ws.send(JSON.stringify({
+                    type: 'admin_auth',
+                    password: 'asse2123'
+                }));
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleAdminMessage(data);
+            };
+            
+            ws.onclose = () => {
+                document.getElementById('adminStatus').textContent = 'Disconnected';
+                document.getElementById('adminStatus').style.color = '#dc3545';
+            };
+            
+            // Button event listeners
+            document.getElementById('startGameBtn').onclick = () => {
+                ws.send(JSON.stringify({ type: 'start_game' }));
+            };
+            
+            document.getElementById('pauseGameBtn').onclick = () => {
+                ws.send(JSON.stringify({ type: 'pause_game' }));
+            };
+            
+            document.getElementById('endGameBtn').onclick = () => {
+                ws.send(JSON.stringify({ type: 'end_game' }));
+            };
+            
+            document.getElementById('callNumberBtn').onclick = () => {
+                ws.send(JSON.stringify({ type: 'call_number' }));
+            };
+            
+            document.getElementById('autoCallBtn').onclick = () => {
+                const autoCall = document.getElementById('autoCallBtn').classList.contains('active');
+                ws.send(JSON.stringify({ 
+                    type: 'toggle_auto_call',
+                    enabled: !autoCall 
+                }));
+            };
+            
+            document.getElementById('clearNumbersBtn').onclick = () => {
+                ws.send(JSON.stringify({ type: 'clear_numbers' }));
+            };
+        }
+        
+        function handleAdminMessage(data) {
+            switch(data.type) {
+                case 'game_state':
+                    updateGameState(data);
+                    break;
+                case 'players_update':
+                    updatePlayersList(data.players);
+                    break;
+                case 'called_numbers':
+                    updateCalledNumbers(data.numbers);
+                    break;
+                case 'winners_update':
+                    updateWinnersList(data.winners);
+                    break;
+                case 'finance_update':
+                    updateFinance(data.finance);
+                    break;
+            }
+        }
+        
+        function updateGameState(state) {
+            const startBtn = document.getElementById('startGameBtn');
+            const pauseBtn = document.getElementById('pauseGameBtn');
+            const autoCallBtn = document.getElementById('autoCallBtn');
+            
+            if (state.status === 'waiting') {
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                pauseBtn.textContent = 'ጨዋታ አቁም';
+            } else if (state.status === 'playing') {
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                pauseBtn.textContent = state.paused ? 'ጨዋታ ቀጥል' : 'ጨዋታ አቁም';
+            } else if (state.status === 'ended') {
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+            }
+            
+            if (state.autoCall) {
+                autoCallBtn.classList.add('active');
+                autoCallBtn.textContent = 'ራስ-ሰር ጥሪ አቁም';
+            } else {
+                autoCallBtn.classList.remove('active');
+                autoCallBtn.textContent = 'ራስ-ሰር ጥሪ';
+            }
+        }
+        
+        function updatePlayersList(players) {
+            const container = document.getElementById('playersList');
+            container.innerHTML = '';
+            
+            players.forEach(player => {
+                const playerEl = document.createElement('div');
+                playerEl.className = 'player-item';
+                playerEl.innerHTML = `
+                    <div class="player-name">${player.name}</div>
+                    <div class="player-stake">${player.stake} ብር</div>
+                    <div class="player-board">ቦርድ ${player.board}</div>
+                    <div class="player-status ${player.connected ? 'connected' : 'disconnected'}">
+                        ${player.connected ? 'ተገናኝቷል' : 'አልተገናኘም'}
+                    </div>
+                `;
+                container.appendChild(playerEl);
+            });
+        }
+        
+        function updateCalledNumbers(numbers) {
+            const container = document.getElementById('calledNumbers');
+            container.innerHTML = '';
+            
+            numbers.forEach(number => {
+                const numEl = document.createElement('span');
+                numEl.className = 'called-number';
+                numEl.textContent = number;
+                container.appendChild(numEl);
+            });
+        }
+        
+        function updateWinnersList(winners) {
+            const container = document.getElementById('winnersList');
+            container.innerHTML = '';
+            
+            winners.forEach(winner => {
+                const winnerEl = document.createElement('div');
+                winnerEl.className = 'winner-item';
+                winnerEl.innerHTML = `
+                    <div class="winner-name">${winner.name}</div>
+                    <div class="winner-pattern">${winner.pattern}</div>
+                    <div class="winner-amount">${winner.amount} ብር</div>
+                    <div class="winner-time">${winner.time}</div>
+                `;
+                container.appendChild(winnerEl);
+            });
+        }
+        
+        function updateFinance(finance) {
+            document.getElementById('totalIncome').textContent = `${finance.totalIncome} ብር`;
+            document.getElementById('totalPayout').textContent = `${finance.totalPayout} ብር`;
+            document.getElementById('currentBalance').textContent = `${finance.currentBalance} ብር`;
+        }
+    </script>
+</body>
+</html>

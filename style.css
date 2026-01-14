@@ -1,0 +1,334 @@
+/* Mobile-first responsive design */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Sans Ethiopic', 'Times New Roman', sans-serif;
+    background: linear-gradient(135deg, #0d47a1 0%, #1a237e 100%);
+    color: white;
+    touch-action: manipulation;
+}
+
+.amharic-text {
+    font-family: 'Noto Sans Ethiopic', 'Times New Roman', sans-serif;
+}
+
+/* Triple border container */
+.border-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    padding: 5px;
+    background: linear-gradient(45deg, #28a745 0%, #ffd700 33%, #dc3545 66%, #28a745 100%);
+    animation: borderGlow 3s infinite alternate;
+}
+
+.main-container {
+    width: 100%;
+    height: 100%;
+    background: #0d47a1;
+    overflow: hidden;
+    position: relative;
+    border-radius: 8px;
+}
+
+/* Page borders */
+.page-border {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 8px;
+}
+
+.page-border.green {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 2px solid #28a745;
+    animation: greenPulse 3s infinite;
+}
+
+.page-border.yellow {
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    border: 2px solid #ffd700;
+    animation: yellowPulse 3s infinite;
+}
+
+.page-border.red {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    border: 2px solid #dc3545;
+    animation: redPulse 3s infinite;
+}
+
+/* Connection Status */
+.connection-status {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    z-index: 1000;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #dc3545;
+    animation: pulse 2s infinite;
+}
+
+.status-dot.connected {
+    background: #28a745;
+}
+
+.status-text {
+    color: white;
+    font-size: 11px;
+}
+
+/* Buttons */
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    margin: 5px;
+}
+
+.btn:active {
+    transform: scale(0.95);
+}
+
+.btn-primary {
+    background: #0d6efd;
+    color: white;
+}
+
+.btn-success {
+    background: #198754;
+    color: white;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-warning {
+    background: #ffc107;
+    color: #000;
+}
+
+.btn-info {
+    background: #0dcaf0;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+/* Game Board */
+.game-board-container {
+    padding: 10px;
+    height: calc(100vh - 150px);
+    overflow: auto;
+}
+
+.board-cell {
+    width: 100%;
+    aspect-ratio: 1;
+    background: white;
+    border: 2px solid #000;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.board-cell.marked {
+    background: #dc3545;
+    color: white;
+}
+
+/* Called Numbers */
+.called-numbers-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.9);
+    border-top: 2px solid #ffd700;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    overflow-x: auto;
+}
+
+.called-number {
+    margin: 0 5px;
+    padding: 5px 10px;
+    background: #ffd700;
+    color: #0d47a1;
+    border-radius: 4px;
+    font-weight: bold;
+    min-width: 50px;
+    text-align: center;
+}
+
+/* Admin Panel */
+.admin-container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-header {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #ffd700;
+}
+
+.control-section {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 2px solid #28a745;
+}
+
+.control-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.players-list, .winners-list {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.player-item, .winner-item {
+    background: rgba(255, 255, 255, 0.1);
+    margin: 5px 0;
+    padding: 10px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.player-status.connected {
+    color: #28a745;
+}
+
+.player-status.disconnected {
+    color: #dc3545;
+}
+
+.finance-report {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.finance-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+}
+
+/* Animations */
+@keyframes borderGlow {
+    0% { opacity: 0.8; }
+    100% { opacity: 1; }
+}
+
+@keyframes greenPulse {
+    0%, 100% { border-color: #28a745; }
+    50% { border-color: #20c997; }
+}
+
+@keyframes yellowPulse {
+    0%, 100% { border-color: #ffd700; }
+    50% { border-color: #ffc107; }
+}
+
+@keyframes redPulse {
+    0%, 100% { border-color: #dc3545; }
+    50% { border-color: #ff6b6b; }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .admin-controls {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .control-group {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+    
+    .player-item, .winner-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+}
+
+@media (min-width: 769px) {
+    .admin-controls {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .control-section:nth-child(1) {
+        grid-column: span 2;
+    }
+}
